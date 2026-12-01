@@ -1299,7 +1299,7 @@
 :global(html[data-spatial-paused]) .answerYou::after,
 :global(html[data-spatial-paused]) .track,
 :global(html[data-spatial-paused]) .featured::before {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 /* ── Reduced motion: every animation and transition off, entrances shown ── */
