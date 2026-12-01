@@ -123,7 +123,7 @@
   min-height: 44px;
 }
 
-.footerEnd :global(.spatial-motion-setting):hover {
+.footerEnd :global(.spatial-motion-setting):hover:not(:disabled) {
   color: var(--color-white);
   opacity: 1;
 }

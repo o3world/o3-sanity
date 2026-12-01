@@ -120,7 +120,8 @@ export function SpatialMotionProvider({ children }: { children: ReactNode }) {
       refreshPreferences.current = null
       reduced.removeEventListener('change', update)
       window.removeEventListener('popstate', update)
-      document.documentElement.removeAttribute('data-spatial-still')
+      // Layout cleanups run first, so the count already excludes this provider.
+      if (publishingProviders === 0) document.documentElement.removeAttribute('data-spatial-still')
     }
   }, [motion])
 
