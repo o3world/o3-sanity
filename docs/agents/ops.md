@@ -142,6 +142,25 @@ project on the `o3-world` team.
 | `o3-sanity-web`       | `apps/web`     | `main`                    | `deploy.yml` / `promote.yml` — no Git connection | the `affected` job: `turbo run build --filter=@o3/web... --affected` |
 | `o3-sanity-storybook` | repo root      | `main`                    | `deploy-storybook.yml`                           | —                                                                    |
 
+### Which branch reads which dataset
+
+| Trigger                 | Dataset       | Where it lands                     |
+| ----------------------- | ------------- | ---------------------------------- |
+| PR into `develop`       | `development` | a preview URL                      |
+| push to `develop`       | `development` | `o3-sanity-web-develop.vercel.app` |
+| PR into `main`          | `production`  | a preview URL                      |
+| push to `main`          | `production`  | `o3-sanity-web-staging.vercel.app` |
+| `promote.yml` (by hand) | `production`  | o3world.com                        |
+
+`deploy.yml` sets `NEXT_PUBLIC_SANITY_DATASET` from the target branch, and the build inlines it. A
+push also deploys the schema to that same dataset, so a new field reaches `development` editors when
+it merges and `production` editors when it is released.
+
+**Content added on develop does not travel with the code.** It lives in `development`, and the next
+`pnpm dataset:sync` writes production's copy over any document the two share. The publish webhook
+also calls only the production site, so a page on the develop URL shows newly published content
+after the next deploy.
+
 The repo-root `vercel.json` turns Git deployments off. It is the configuration
 file for whatever is rooted at the repo root — the Storybook project — and not
 for `o3-sanity-web`, because Vercel reads a project's `vercel.json` from its
@@ -199,9 +218,9 @@ push whose deploy job was cancelled. It files one tracking issue against map
 clean run.
 
 So typing `pnpm schema:check` at a production checkout proves only what the
-last deploy job already proved. Where it is worth typing is a **local dataset**:
-nothing deploys a schema to `development` and nothing checks it, so that drift
-is yours to see, and yours after `pnpm dataset development` and a schema edit.
+last deploy job already proved. A push to `develop` deploys and checks
+`development` the same way, so the schema there is the last merged one, not your
+branch's.
 
 No PR is gated on the state of a dataset. A branch that edits a schema is meant
 to be ahead of the deployed one until it merges.
