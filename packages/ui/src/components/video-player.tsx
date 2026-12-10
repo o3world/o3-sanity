@@ -37,7 +37,7 @@ export type VideoPlayerProps = {
   poster?: string
   /** The address of a WebVTT file. Its host has to allow this origin (CORS). */
   closedCaptions?: string
-  /** Starts by itself, muted and looping, while it is on screen. */
+  /** Starts by itself, muted, looping and without controls, while it is on screen. */
   autoplay?: boolean
   className?: string
 }
@@ -47,8 +47,11 @@ export type VideoPlayerProps = {
  * clip is letterboxed, never cropped.
  *
  * With `autoplay` it is fetched when it first comes near the screen and stopped
- * while it is out of view. It does not start under reduced motion; the
- * controls always work, and what the visitor does with them is kept.
+ * while it is out of view, and it runs without controls. A click on it, or the
+ * button that keyboard focus reveals, holds it still (WCAG 2.2.2). A clip that
+ * is held, by the visitor, reduced motion or the browser, shows the controls,
+ * so there is always a way to play it. They stay once the visitor has used
+ * them, and what the visitor chooses is kept.
  */
 export function VideoPlayer({
   src,
@@ -70,7 +73,12 @@ export function VideoPlayer({
     setChoiceUnder(reduced)
     setChoice(null)
   }
-  const running = autoplay && inView && (choice ?? !reduced)
+  // It would not start: data saver, low power, or a file that does not play.
+  const [refused, setRefused] = useState(false)
+  const wanted = choice ?? !reduced
+  const running = autoplay && inView && wanted
+  const held = !wanted || refused
+  const controls = !autoplay || held || choice !== null
 
   useEffect(() => {
     const element = video.current
@@ -93,19 +101,21 @@ export function VideoPlayer({
   useEffect(() => {
     const element = video.current
     if (!element || !autoplay) return
-    // A browser may refuse to start a video (data saver, low power): the poster
-    // stays, and the controls offer play.
-    if (running) element.play().catch(() => {})
-    else element.pause()
+    // A pause that overtakes the start aborts it, which is not a refusal.
+    if (running) {
+      element.play().catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setRefused(true)
+      })
+    } else element.pause()
   }, [running, autoplay])
 
-  return (
+  const player = (
     // eslint-disable-next-line jsx-a11y/media-has-caption -- the captions file is the editor's to add
     <video
       ref={video}
       src={!autoplay || near ? src : undefined}
       aria-label={title}
-      controls
+      controls={controls}
       playsInline
       muted={autoplay}
       loop={autoplay}
@@ -115,8 +125,15 @@ export function VideoPlayer({
       // A cross-origin track loads only in CORS mode, which the video shares.
       crossOrigin={closedCaptions ? 'anonymous' : undefined}
       // Play and pause that did not come from `running` are the visitor's.
+      onClick={(event) => {
+        if (controls) return
+        // The controls this brings back would take the same click as "play".
+        event.preventDefault()
+        setChoice(false)
+      }}
       onPlay={(event) => {
-        if (autoplay && !running && !event.currentTarget.paused) setChoice(true)
+        setRefused(false)
+        if (autoplay && (!running || refused) && !event.currentTarget.paused) setChoice(true)
       }}
       onPause={(event) => {
         if (running && event.currentTarget.paused) setChoice(false)
@@ -127,5 +144,22 @@ export function VideoPlayer({
         <track kind="captions" src={closedCaptions} srcLang="en" label="English" default />
       ) : null}
     </video>
+  )
+  if (!autoplay) return player
+  return (
+    <div className="relative">
+      {player}
+      <button
+        type="button"
+        aria-label={`${held ? 'Play' : 'Pause'} video: ${title}`}
+        onClick={() => {
+          if (held) video.current?.play().catch(() => {})
+          else setChoice(false)
+        }}
+        className="bg-ink focus-visible:ring-brand pointer-events-none absolute left-4 top-4 px-4 py-2 text-sm text-white opacity-0 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2"
+      >
+        {held ? 'Play' : 'Pause'}
+      </button>
+    </div>
   )
 }

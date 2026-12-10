@@ -107,6 +107,62 @@ export const FileBesideLink: Story = {
   play: UploadedFile.play,
 }
 
+/** A 16:9 frame this wide stays 128px clear of the screen's height. */
+const heightCap = () => ((window.innerHeight - 128) * 16) / 9
+
+/**
+ * The three sizes in an article band. Default fills the 822px text column;
+ * Large and Huge extend past it, evenly on both sides, up to the gutters.
+ */
+export const Sizes: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div className="px-gutter @container/article bg-white">
+      <div className="max-w-article mx-auto" data-testid="column">
+        {(['default', 'large', 'huge'] as const).map((size) => (
+          <Embed key={size} {...UploadedFile.args} size={size} className="my-10" />
+        ))}
+      </div>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const column = canvas.getByTestId('column').getBoundingClientRect()
+    const gutter = parseFloat(
+      getComputedStyle(canvas.getByTestId('column').parentElement!).paddingLeft,
+    )
+    const band = document.documentElement.clientWidth - 2 * gutter
+    const boxes = [...canvasElement.querySelectorAll('video')].map((v) => v.getBoundingClientRect())
+    const expected = [1034, 1248].map((cap) =>
+      Math.max(column.width, Math.min(cap, band, heightCap())),
+    )
+    for (const [index, width] of [column.width, ...expected].entries()) {
+      const box = boxes[index]!
+      await expect(box.width).toBeCloseTo(width, 0)
+      await expect(box.left + box.width / 2).toBeCloseTo(column.left + column.width / 2, 0)
+    }
+    for (const line of canvasElement.querySelectorAll('figcaption')) {
+      await expect(line.getBoundingClientRect().left).toBeCloseTo(column.left, 0)
+    }
+    await expect(document.documentElement.scrollWidth).toBe(document.documentElement.clientWidth)
+  },
+}
+
+/** Outside an article band, Huge fills its column and goes no further. */
+export const HugeInAColumn: Story = {
+  render: () => (
+    <div className="w-full" data-testid="column">
+      <Embed {...UploadedFile.args} size="huge" />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const column = canvas.getByTestId('column').getBoundingClientRect()
+    const video = canvasElement.querySelector('video')!.getBoundingClientRect()
+    const line = canvasElement.querySelector('figcaption')!.getBoundingClientRect()
+    await expect(video.width).toBe(column.width)
+    await expect(line.left).toBe(column.left)
+  },
+}
+
 /** Neither a URL nor a file — the block renders nothing rather than an empty 16:9 hole. */
 export const NoUrl: Story = {
   args: { url: undefined, caption: 'This caption should not appear.' },

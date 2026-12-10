@@ -1,6 +1,8 @@
-import { defineField, defineType } from 'sanity'
+import { defineField } from 'sanity'
 
 import { fileExtension } from '../../file'
+import { embedKnobs } from '../../knobs/embed'
+import { defineSharedObject } from './defineSharedObject'
 
 /** What every current browser plays. A `.mov` off a phone is usually HEVC, which most do not. */
 const VIDEO_EXTENSIONS = ['mp4', 'm4v', 'webm']
@@ -38,10 +40,10 @@ export function webVttCaptions(file: unknown, parent: unknown): true | string {
  * A video in the flow: a link to one, or an uploaded file. The site plays a
  * link in its host's player and a file in the browser's own.
  */
-export const embed = defineType({
-  name: 'embed',
-  title: 'Video / embed',
-  type: 'object',
+export const embed = defineSharedObject({
+  knobs: embedKnobs,
+  description:
+    'A video in the flow of an article or a column, with an optional line under it. Paste a YouTube or Vimeo link for anything long; upload a file for a short clip.',
   fields: [
     defineField({
       name: 'url',
@@ -91,11 +93,11 @@ export const embed = defineType({
     }),
     defineField({
       name: 'autoplay',
-      title: 'Plays by itself, muted and looping',
+      title: 'Plays by itself, looping, with no controls',
       type: 'boolean',
       initialValue: false,
       description:
-        'It starts without sound when it comes on screen, and stops when it leaves. Off, it plays when a visitor presses play. It never starts by itself for a visitor who asks for reduced motion.',
+        'It starts without sound when it comes on screen, and stops when it leaves. A click pauses it and brings the controls. Off, it has controls and plays when a visitor presses play. It never starts by itself for a visitor who asks for reduced motion.',
       hidden: withoutFile,
     }),
     defineField({
@@ -103,6 +105,7 @@ export const embed = defineType({
       type: 'string',
       description: 'Shown under the video, and names it for people who use a screen reader.',
     }),
+    'size',
   ],
   preview: {
     select: {
