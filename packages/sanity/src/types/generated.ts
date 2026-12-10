@@ -902,6 +902,7 @@ export type Embed = {
   }
   autoplay?: boolean
   caption?: string
+  size?: 'default' | 'large' | 'huge'
 }
 
 export type Stat = {
@@ -1710,6 +1711,7 @@ export type INSIGHT_QUERY_RESULT = {
         }
         autoplay?: boolean
         caption?: string
+        size?: 'default' | 'huge' | 'large'
       }
     | {
         _key: string
@@ -2640,6 +2642,7 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
               }
               autoplay?: boolean
               caption?: string
+              size?: 'default' | 'huge' | 'large'
             }
           | {
               _key: string
@@ -2774,6 +2777,7 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
                     }
                     autoplay?: boolean
                     caption?: string
+                    size?: 'default' | 'huge' | 'large'
                   }
                 | {
                     _key: string
@@ -3924,6 +3928,7 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
               }
               autoplay?: boolean
               caption?: string
+              size?: 'default' | 'huge' | 'large'
             }
           | {
               _key: string
@@ -4058,6 +4063,7 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
                     }
                     autoplay?: boolean
                     caption?: string
+                    size?: 'default' | 'huge' | 'large'
                   }
                 | {
                     _key: string
@@ -4803,6 +4809,7 @@ export type CASE_STUDY_QUERY_RESULT = {
               }
               autoplay?: boolean
               caption?: string
+              size?: 'default' | 'huge' | 'large'
             }
           | {
               _key: string
@@ -5363,6 +5370,7 @@ export type CASE_STUDY_QUERY_RESULT = {
               }
               autoplay?: boolean
               caption?: string
+              size?: 'default' | 'huge' | 'large'
             }
           | {
               _key: string
@@ -5497,6 +5505,7 @@ export type CASE_STUDY_QUERY_RESULT = {
                     }
                     autoplay?: boolean
                     caption?: string
+                    size?: 'default' | 'huge' | 'large'
                   }
                 | {
                     _key: string
@@ -6708,6 +6717,7 @@ export type PAGE_QUERY_RESULT = {
               }
               autoplay?: boolean
               caption?: string
+              size?: 'default' | 'huge' | 'large'
             }
           | {
               _key: string
@@ -6842,6 +6852,7 @@ export type PAGE_QUERY_RESULT = {
                     }
                     autoplay?: boolean
                     caption?: string
+                    size?: 'default' | 'huge' | 'large'
                   }
                 | {
                     _key: string

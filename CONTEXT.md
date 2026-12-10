@@ -180,6 +180,7 @@ Closed vocabulary. If the field you want isn't here and isn't obviously domain-s
 | `file`            | An uploaded video, played from Sanity (`embed`)                                                                          | `video`, `upload`, `asset`                                |
 | `poster`          | The still a video shows before it plays (`embed`)                                                                        | `thumbnail`, `media`, `previewImage`                      |
 | `closedCaptions`  | A video's WebVTT track (`embed`)                                                                                         | `captions` — one letter from `caption`, the line under it |
+| `size`            | How large a thing draws, from a short named scale (`embed`, `quoteSection`), or the orb's drawing (`mark`)               | `scale`, `embedWidth`; `width` is a band's own measure    |
 | `mark`            | A decorative glyph or illustration beside an item (type `mark`)                                                          | `icon`, `disc`, `orb` — `orb` is one of its `kind`s       |
 | `icon`            | A glyph from a curated set, trailing a button (`button`)                                                                 | `glyph`, `symbol`, `arrow`                                |
 | `date`            | When a leaf object's thing happens (the Live MON / DD marker)                                                            | `publishedAt` — that's a document's publication time      |

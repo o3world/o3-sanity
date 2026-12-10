@@ -104,8 +104,9 @@ export function InsightView({
       </header>
 
       {/* `1710:2835` pads 128 and `2262:3818` pads 64 — the detail page's own
-          step, which compresses where band-md does not. */}
-      <div className="px-gutter py-band-detail bg-white">
+          step, which compresses where band-md does not. The container is what a
+          large video in the body measures itself against. */}
+      <div className="px-gutter py-band-detail @container/article bg-white">
         {/* `1894:3908` — the body sits in an 822px column, centred. */}
         <div data-route-foreground="" className="max-w-article mx-auto">
           {/* The band above already sets the 822px article measure (1710:2836);

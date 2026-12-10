@@ -50,7 +50,7 @@ export function defineSharedObject({
    * Studio draws it under the type.
    *
    * Required, on the same argument. Every object that comes through this
-   * factory is one an editor **places**: all three register in `BASE_BLOCKS`
+   * factory is one an editor **places**: they register in `BASE_BLOCKS`
    * and appear in the insert menu beside the section blocks, where an
    * undescribed entry is the only one that cannot say what it is for. The
    * machinery objects a description would explain nothing about — `seo`,

@@ -36,7 +36,10 @@ export interface CaseChapterProps {
   className?: string
 }
 
-/** Current Case Study Text Block (3267:9701), with an 822px prose measure. */
+/**
+ * Current Case Study Text Block (3267:9701), with an 822px prose measure. The
+ * container is what a large video in the body measures itself against.
+ */
 export function CaseChapter({
   number,
   kicker,
@@ -63,7 +66,9 @@ export function CaseChapter({
   ) : null
 
   return (
-    <section className={cn('px-gutter py-band-sm lg:py-band-md bg-white', className)}>
+    <section
+      className={cn('px-gutter py-band-sm lg:py-band-md @container/article bg-white', className)}
+    >
       <Group className="max-w-article mx-auto flex w-full flex-col gap-8 lg:gap-2">
         <div
           data-reveal-step={sequence ? 'heading' : undefined}

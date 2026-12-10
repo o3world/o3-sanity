@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, waitFor } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import { OrbitalMotionContext, type OrbitalMotionClock } from './motion-clock'
 import { VideoPlayer } from './video-player'
@@ -10,8 +10,8 @@ const CLIP =
 
 /**
  * An uploaded video file. By default it is the browser's own player; with
- * `autoplay` it also starts by itself, muted and looping, while it is on
- * screen, and holds still under reduced motion.
+ * `autoplay` it starts by itself, muted, looping and without controls, while it
+ * is on screen. It holds still, with controls, under reduced motion.
  *
  * Tagged `vr:skip`: what is painted depends on the moment of the screenshot.
  */
@@ -49,7 +49,7 @@ export const Captioned: Story = {
   },
 }
 
-/** Starts by itself without sound, and stays paused once the visitor pauses it. */
+/** Runs without sound or controls. A click holds it and brings the controls, which then stay. */
 export const Autoplay: Story = {
   args: { autoplay: true },
   play: async ({ canvasElement }) => {
@@ -57,14 +57,44 @@ export const Autoplay: Story = {
     await waitFor(() => expect(video.paused).toBe(false))
     await expect(video.muted).toBe(true)
     await expect(video.loop).toBe(true)
-    await expect(video.controls).toBe(true)
-    // What the browser's own pause button does.
-    video.pause()
+    await expect(video.controls).toBe(false)
+    await userEvent.click(video)
     await new Promise((resolve) => setTimeout(resolve, 300))
     await expect(video.paused).toBe(true)
+    await expect(video.controls).toBe(true)
+    // What the browser's own play button does.
     await video.play()
     await new Promise((resolve) => setTimeout(resolve, 300))
     await expect(video.paused).toBe(false)
+    await expect(video.controls).toBe(true)
+  },
+}
+
+/** A file that does not play leaves the controls up, not a still with no sign of trouble. */
+export const AutoplayThatFails: Story = {
+  args: { autoplay: true, src: 'data:video/mp4;base64,AAAA' },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(videoIn(canvasElement).controls).toBe(true))
+  },
+}
+
+/** The same from the keyboard, on one button that keeps its focus. */
+export const AutoplayFromTheKeyboard: Story = {
+  args: { autoplay: true },
+  play: async ({ canvasElement }) => {
+    const video = videoIn(canvasElement)
+    await waitFor(() => expect(video.paused).toBe(false))
+    await userEvent.tab()
+    const button = within(canvasElement).getByRole('button', {
+      name: 'Pause video: A test pattern',
+    })
+    await expect(button).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(video.paused).toBe(true))
+    await expect(button).toHaveAccessibleName('Play video: A test pattern')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(video.paused).toBe(false))
+    await expect(button).toHaveFocus()
   },
 }
 
@@ -107,6 +137,7 @@ export const AutoplayUnderReduceMotion: Story = {
     const video = videoIn(canvasElement)
     await waitFor(() => expect(video.getAttribute('src')).toBe(CLIP))
     await expect(video.paused).toBe(true)
+    await expect(video.controls).toBe(true)
     await video.play()
     await waitFor(() => expect(video.paused).toBe(false))
     reduceMotion(false)
