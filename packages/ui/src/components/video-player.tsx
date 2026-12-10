@@ -1,0 +1,131 @@
+'use client'
+
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+import { cn } from '../lib/utils'
+import { useOrbitalMotion } from './motion-clock'
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+const noSubscription = () => () => {}
+const no = () => false
+
+/** The visitor's device setting, or the site's own "Reduce motion" control. */
+function useReducedMotion() {
+  const clock = useOrbitalMotion()
+  const paused = useSyncExternalStore(
+    clock?.subscribe ?? noSubscription,
+    clock?.getSnapshot ?? no,
+    no,
+  )
+  const device = useSyncExternalStore(
+    (notify) => {
+      const list = window.matchMedia(REDUCED_MOTION)
+      list.addEventListener('change', notify)
+      return () => list.removeEventListener('change', notify)
+    },
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    no,
+  )
+  return paused || device
+}
+
+export type VideoPlayerProps = {
+  src: string
+  /** Names the video for assistive technology. */
+  title: string
+  /** The address of the still shown before it plays. */
+  poster?: string
+  /** The address of a WebVTT file. Its host has to allow this origin (CORS). */
+  closedCaptions?: string
+  /** Starts by itself, muted and looping, while it is on screen. */
+  autoplay?: boolean
+  className?: string
+}
+
+/**
+ * A video file in the browser's own player, whole in a 16:9 frame: a portrait
+ * clip is letterboxed, never cropped.
+ *
+ * With `autoplay` it is fetched when it first comes near the screen and stopped
+ * while it is out of view. It does not start under reduced motion; the
+ * controls always work, and what the visitor does with them is kept.
+ */
+export function VideoPlayer({
+  src,
+  title,
+  poster,
+  closedCaptions,
+  autoplay = false,
+  className,
+}: VideoPlayerProps) {
+  const video = useRef<HTMLVideoElement>(null)
+  const [near, setNear] = useState(false)
+  const [inView, setInView] = useState(false)
+  const reduced = useReducedMotion()
+  // The visitor's own answer. It lapses when the motion setting changes, so
+  // turning "Reduce motion" on stops a clip they had started.
+  const [choice, setChoice] = useState<boolean | null>(null)
+  const [choiceUnder, setChoiceUnder] = useState(reduced)
+  if (choiceUnder !== reduced) {
+    setChoiceUnder(reduced)
+    setChoice(null)
+  }
+  const running = autoplay && inView && (choice ?? !reduced)
+
+  useEffect(() => {
+    const element = video.current
+    if (!element || !autoplay) return
+    // Hydration leaves `muted` unset on a server-rendered element, and a
+    // browser refuses to start a clip with sound.
+    element.muted = true
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const seen = entries.at(-1)?.isIntersecting ?? false
+        setInView(seen)
+        if (seen) setNear(true)
+      },
+      { rootMargin: '200px 0px' },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [autoplay])
+
+  useEffect(() => {
+    const element = video.current
+    if (!element || !autoplay) return
+    // A browser may refuse to start a video (data saver, low power): the poster
+    // stays, and the controls offer play.
+    if (running) element.play().catch(() => {})
+    else element.pause()
+  }, [running, autoplay])
+
+  return (
+    // eslint-disable-next-line jsx-a11y/media-has-caption -- the captions file is the editor's to add
+    <video
+      ref={video}
+      src={!autoplay || near ? src : undefined}
+      aria-label={title}
+      controls
+      playsInline
+      muted={autoplay}
+      loop={autoplay}
+      // With a poster there is nothing to fetch until it plays.
+      preload={poster ? 'none' : 'metadata'}
+      poster={poster}
+      // A cross-origin track loads only in CORS mode, which the video shares.
+      crossOrigin={closedCaptions ? 'anonymous' : undefined}
+      // Play and pause that did not come from `running` are the visitor's.
+      onPlay={(event) => {
+        if (autoplay && !running && !event.currentTarget.paused) setChoice(true)
+      }}
+      onPause={(event) => {
+        if (running && event.currentTarget.paused) setChoice(false)
+      }}
+      className={cn('rounded-card bg-ink aspect-video w-full', className)}
+    >
+      {closedCaptions ? (
+        <track kind="captions" src={closedCaptions} srcLang="en" label="English" default />
+      ) : null}
+    </video>
+  )
+}

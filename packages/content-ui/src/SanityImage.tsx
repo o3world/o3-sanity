@@ -124,6 +124,19 @@ function ratioValue(ratio: ImageRatio): number {
 }
 
 /**
+ * An image's address, for the one attribute that takes an address and not an
+ * element: a video's `poster`. `undefined` when there is no renderable image.
+ */
+export function posterUrl(source: LooseImageSource | null | undefined): string | undefined {
+  if (!source || (typeof source === 'object' && 'asset' in source && !source.asset))
+    return undefined
+  if (!isRenderableImage(source)) return undefined
+  return urlForImage(source as SanityImageSource)
+    .width(1600)
+    .url()
+}
+
+/**
  * The single next/image wrapper for Sanity-hosted images. It owns three
  * things content components should never re-decide:
  *

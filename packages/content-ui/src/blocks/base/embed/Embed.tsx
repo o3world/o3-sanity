@@ -1,23 +1,52 @@
 import type { BaseProps } from '@o3/content-runtime/blocks'
+import { fileUrl } from '@o3/sanity/file'
+import { VideoPlayer } from '@o3/ui'
+import { stegaClean } from '@sanity/client/stega'
 
+import { posterUrl } from '../../../SanityImage'
 import { toEmbedSrc } from '../../../portable-text/embedSrc'
 
-type EmbedProps = BaseProps<'embed'>
+export type EmbedProps = BaseProps<'embed'> & { className?: string }
 
-/** Base block: a video/oEmbed URL rendered as a responsive iframe. */
-export function Embed({ url, caption }: EmbedProps) {
-  if (!url) return null
+/**
+ * A video in the flow, in a layout column or a Portable Text body: an uploaded
+ * file in the browser's own player, or a link in its host's. A file beside a
+ * link is the one that plays, as the form says.
+ */
+export function Embed({
+  url,
+  file,
+  poster,
+  closedCaptions,
+  autoplay,
+  caption,
+  className,
+}: EmbedProps) {
+  const src = fileUrl(file)
+  if (!src && !url) return null
+  // An attribute, not rendered text: stega's payload would be announced.
+  const name = stegaClean(caption)
   return (
-    <figure>
-      <div className="rounded-card bg-ink aspect-video overflow-hidden">
-        <iframe
-          src={toEmbedSrc(url)}
-          title={caption ?? 'Embedded media'}
-          className="h-full w-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
+    <figure className={className}>
+      {src ? (
+        <VideoPlayer
+          src={src}
+          title={name || 'Video'}
+          poster={posterUrl(poster)}
+          closedCaptions={fileUrl(closedCaptions) ?? undefined}
+          autoplay={autoplay ?? false}
         />
-      </div>
+      ) : (
+        <div className="rounded-card bg-ink aspect-video overflow-hidden">
+          <iframe
+            src={toEmbedSrc(url!)}
+            title={name || 'Embedded media'}
+            className="h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+      )}
       {caption ? <figcaption className="text-fg-subtle mt-3 text-sm">{caption}</figcaption> : null}
     </figure>
   )

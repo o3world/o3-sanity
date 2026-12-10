@@ -1,11 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
+import { expect, within } from 'storybook/test'
+
+import { seedImage } from '../../../testing/seedContent'
+
 import { Embed } from './Embed'
 
 /**
- * A pasted video URL, rendered as a 16:9 iframe.
+ * A video in the flow: a pasted URL in a 16:9 iframe, or an uploaded file in the
+ * browser's own player (`UI/VideoPlayer` holds how a file plays).
  *
- * The block's real work is `toEmbedSrc` — a YouTube or Vimeo **page** URL is
+ * For a URL the block's real work is `toEmbedSrc` — a YouTube or Vimeo **page** URL is
  * what an editor actually pastes, and neither is embeddable as-is. The rewrite
  * is unit-tested in `portable-text/embedSrc.test.ts`; the URL stories below
  * are its shapes to look at, and a change to it shows up here as a black box
@@ -68,7 +73,41 @@ export const PassThrough: Story = {
   },
 }
 
-/** No URL — the block renders nothing rather than an empty 16:9 hole. */
+const file = (extension: string) => ({
+  _type: 'file' as const,
+  asset: {
+    _type: 'reference' as const,
+    _ref: `file-02d4451aea1340dd1514ec3c6322bfa40e2b5f87-${extension}`,
+  },
+})
+
+/**
+ * An uploaded file, played from Sanity's CDN. The asset is not a real upload:
+ * with a poster the player fetches nothing until it is played.
+ */
+export const UploadedFile: Story = {
+  args: {
+    file: file('mp4') as never,
+    poster: seedImage('tools/migration/data/seed/assets/insight-weekend-hero.png') as never,
+    caption: 'A clip uploaded in the Studio.',
+  },
+  play: async ({ canvasElement }) => {
+    const video = canvasElement.querySelector('video')!
+    await expect(video.src).toMatch(/^https:\/\/cdn\.sanity\.io\/files\/.+\.mp4$/)
+    await expect(video.poster).toMatch(/^https:\/\/cdn\.sanity\.io\/images\//)
+    await expect(video).toHaveAccessibleName('A clip uploaded in the Studio.')
+    await expect(canvasElement.querySelector('iframe')).toBeNull()
+    await expect(within(canvasElement).getByText('A clip uploaded in the Studio.')).toBeVisible()
+  },
+}
+
+/** A file beside a link: the file plays, as the form tells the editor. */
+export const FileBesideLink: Story = {
+  args: { ...UploadedFile.args, url: 'https://youtu.be/aqz-KE-bpKQ' },
+  play: UploadedFile.play,
+}
+
+/** Neither a URL nor a file — the block renders nothing rather than an empty 16:9 hole. */
 export const NoUrl: Story = {
   args: { url: undefined, caption: 'This caption should not appear.' },
 }
