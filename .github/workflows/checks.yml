@@ -29,7 +29,7 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
       NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}
-      NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET || 'production' }}
+      NEXT_PUBLIC_SANITY_DATASET: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || 'development' }}
       SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
       # PRs check only what changed relative to the base; pushes to main run full.
       TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
@@ -74,8 +74,11 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
       NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}
-      NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET || 'production' }}
+      NEXT_PUBLIC_SANITY_DATASET: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || 'development' }}
       SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+      # A release carries every feature since the last one, each already held to
+      # the growth limit on its way into develop. The absolute budget still holds.
+      COMPARE_BASE: ${{ github.event_name == 'pull_request' && !(github.head_ref == 'develop' && github.base_ref == 'main') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,7 +86,7 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Check out the immutable PR base revision
         id: baseline
-        if: github.event_name == 'pull_request'
+        if: env.COMPARE_BASE == 'true'
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -92,27 +95,25 @@ jobs:
           git -c core.hooksPath=/dev/null worktree add --detach "$RUNNER_TEMP/js-budget-base" "$base"
           echo "package_json=$(realpath --relative-to="$GITHUB_WORKSPACE" "$RUNNER_TEMP/js-budget-base/package.json")" >> "$GITHUB_OUTPUT"
       - name: Set up the baseline's pnpm version
-        if: github.event_name == 'pull_request'
+        if: env.COMPARE_BASE == 'true'
         uses: pnpm/action-setup@v4
         with:
           package_json_file: ${{ steps.baseline.outputs.package_json }}
           run_install: false
       - name: Build the baseline with its own locked dependencies
-        if: github.event_name == 'pull_request'
+        if: env.COMPARE_BASE == 'true'
         working-directory: ${{ runner.temp }}/js-budget-base
         run: |
           pnpm install --frozen-lockfile
           pnpm turbo run build --filter=@o3/web --force
       - name: Restore the candidate's pnpm version
-        if: github.event_name == 'pull_request'
+        if: env.COMPARE_BASE == 'true'
         uses: pnpm/action-setup@v4
         with:
           run_install: false
       - name: Build the site
         run: pnpm turbo run build --filter=@o3/web
       - name: Assert the rendering strategy, cached 404s and the JS budget
-        env:
-          COMPARE_BASE: ${{ github.event_name == 'pull_request' }}
         run: |
           if [ "$COMPARE_BASE" = true ]; then
             pnpm build:assert --baseline-dist "$RUNNER_TEMP/js-budget-base/apps/web/.next"

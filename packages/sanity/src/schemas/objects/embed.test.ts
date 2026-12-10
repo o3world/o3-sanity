@@ -36,9 +36,15 @@ describe('playableVideo', () => {
 })
 
 describe('webVttCaptions', () => {
-  it('takes only a .vtt', () => {
-    expect(webVttCaptions(undefined)).toBe(true)
-    expect(webVttCaptions(upload('vtt'))).toBe(true)
-    expect(webVttCaptions(upload('srt'))).toMatch(/WebVTT/)
+  const beside = { file: upload('mp4') }
+
+  it('takes only a .vtt beside a video', () => {
+    expect(webVttCaptions(undefined, beside)).toBe(true)
+    expect(webVttCaptions(upload('vtt'), beside)).toBe(true)
+    expect(webVttCaptions(upload('srt'), beside)).toMatch(/WebVTT/)
+  })
+
+  it('never blocks on a leftover the form is hiding', () => {
+    expect(webVttCaptions(upload('srt'), { url: LINK })).toBe(true)
   })
 })

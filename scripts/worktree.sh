@@ -206,8 +206,8 @@ cmd_ls() {
 
 # Drop one checkout, and its branch only when the branch is redundant.
 #
-# `git branch -d` is the whole safety argument for `reap`: it refuses a branch
-# whose commits are not already on main, so removing a checkout can never
+# Being merged is the whole safety argument for `reap`: a branch goes only when
+# its commits are already on origin/develop or on this checkout's HEAD, so removing a checkout can never
 # strand work. Fourteen of the branches behind the August 2026 cleanup had
 # never been pushed anywhere — the ref in the main checkout was the only copy.
 remove_worktree() { # <path> -> 1 if the checkout is dirty
@@ -215,7 +215,9 @@ remove_worktree() { # <path> -> 1 if the checkout is dirty
   branch="$(git -C "$path" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
   git worktree remove "$path" || return 1
 
-  if git branch -d "$branch" 2>/dev/null; then
+  # `-d` alone asks about this checkout's HEAD, which is rarely develop.
+  if git merge-base --is-ancestor "$branch" origin/develop 2>/dev/null &&
+    git branch -D "$branch" 2>/dev/null || git branch -d "$branch" 2>/dev/null; then
     echo "removed $path and merged branch $branch"
   else
     echo "removed $path — branch $branch kept (not merged)"

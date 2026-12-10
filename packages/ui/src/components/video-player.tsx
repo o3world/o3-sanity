@@ -78,16 +78,16 @@ export function VideoPlayer({
     // Hydration leaves `muted` unset on a server-rendered element, and a
     // browser refuses to start a clip with sound.
     element.muted = true
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const seen = entries.at(-1)?.isIntersecting ?? false
-        setInView(seen)
-        if (seen) setNear(true)
-      },
-      { rootMargin: '200px 0px' },
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
+    const watch = (onChange: (seen: boolean) => void, rootMargin?: string) => {
+      const observer = new IntersectionObserver(
+        (entries) => onChange(entries.at(-1)?.isIntersecting ?? false),
+        { rootMargin },
+      )
+      observer.observe(element)
+      return observer
+    }
+    const observers = [watch((seen) => seen && setNear(true), '200px 0px'), watch(setInView)]
+    return () => observers.forEach((observer) => observer.disconnect())
   }, [autoplay])
 
   useEffect(() => {

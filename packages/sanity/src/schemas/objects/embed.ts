@@ -27,7 +27,9 @@ export function playableVideo(file: unknown): true | string {
   return `A .${extension} file does not play in every browser. Export it as an MP4 (H.264) and upload that.`
 }
 
-export function webVttCaptions(file: unknown): true | string {
+/** Asked only beside a video file: without one the field is hidden, and an editor cannot fix it. */
+export function webVttCaptions(file: unknown, parent: unknown): true | string {
+  if (!hasFile(parent)) return true
   const extension = fileExtension(file)
   return extension === null || extension === 'vtt' || 'Captions must be a WebVTT file (.vtt).'
 }
@@ -85,7 +87,7 @@ export const embed = defineType({
       description:
         'A WebVTT file (.vtt) with the spoken words and important sounds. Add one to any video with speech.',
       hidden: withoutFile,
-      validation: (rule) => rule.custom((value) => webVttCaptions(value)),
+      validation: (rule) => rule.custom((value, { parent }) => webVttCaptions(value, parent)),
     }),
     defineField({
       name: 'autoplay',
