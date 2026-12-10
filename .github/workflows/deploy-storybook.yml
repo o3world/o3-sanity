@@ -8,9 +8,9 @@ name: Deploy Storybook
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 concurrency:
@@ -53,6 +53,8 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_STORYBOOK_PROJECT_ID }}
+      # Only a push to `main` is the production Storybook; `develop` is a preview.
+      PRODUCTION: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -61,25 +63,28 @@ jobs:
       # --cwd is load-bearing: without it .vercel/ lands at the repo root and
       # `vercel build` falls back to the root build script (whole monorepo).
       - name: Pull Vercel environment
-        run: vercel pull --yes --cwd apps/storybook --environment=${{ github.event_name == 'push' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
+        run: vercel pull --yes --cwd apps/storybook --environment=${{ env.PRODUCTION == 'true' && 'production' || 'preview' }} --token="$VERCEL_TOKEN"
       - name: Build
-        run: vercel build --cwd apps/storybook ${{ github.event_name == 'push' && '--prod' || '' }} --token="$VERCEL_TOKEN"
+        run: vercel build --cwd apps/storybook ${{ env.PRODUCTION == 'true' && '--prod' || '' }} --token="$VERCEL_TOKEN"
       - name: Start GitHub deployment
         id: gh-deploy-start
         uses: ./.github/actions/gh-deployment
         with:
           step: start
           token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ github.event_name == 'push' && 'production-storybook' || 'preview-storybook' }}
+          env: ${{ env.PRODUCTION == 'true' && 'production-storybook' || 'preview-storybook' }}
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          production_environment: ${{ github.event_name == 'push' && 'true' || 'false' }}
+          production_environment: ${{ env.PRODUCTION }}
       - name: Deploy
         id: deploy
         run: |
-          URL=$(vercel deploy --prebuilt --cwd apps/storybook ${{ github.event_name == 'push' && '--prod' || '--target=preview' }} --archive=tgz --token="$VERCEL_TOKEN")
+          URL=$(vercel deploy --prebuilt --cwd apps/storybook ${{ env.PRODUCTION == 'true' && '--prod' || '--target=preview' }} --archive=tgz --token="$VERCEL_TOKEN")
           echo "url=$URL" >> "$GITHUB_OUTPUT"
+      # A PR *from* develop or main (a release, a back-merge) builds over its
+      # target's dataset, so it must not take its own branch's alias.
       - name: Alias branch
         id: alias
+        if: github.event_name != 'pull_request' || !contains(fromJSON('["main", "develop"]'), github.head_ref)
         uses: ./.github/actions/vercel-alias-branch
         with:
           deployment_url: ${{ steps.deploy.outputs.url }}
@@ -106,7 +111,7 @@ jobs:
         with:
           step: finish
           token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ github.event_name == 'push' && 'production-storybook' || 'preview-storybook' }}
+          env: ${{ env.PRODUCTION == 'true' && 'production-storybook' || 'preview-storybook' }}
           deployment_id: ${{ steps.gh-deploy-start.outputs.deployment_id }}
           status: ${{ job.status }}
           env_url: ${{ steps.alias.outputs.alias_url || steps.deploy.outputs.url }}

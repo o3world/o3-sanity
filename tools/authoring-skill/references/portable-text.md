@@ -40,7 +40,7 @@ answer, per type, before the type is built.
 | inline `` `code` ``     | a span carrying `marks: ["code"]`                               |
 | `(pullQuote)`           | a `pullQuote` member — the quote itself, not a blockquote block |
 | `(figure)`              | a `figure` member — its `alt` and its `caption`                 |
-| `(embed)`               | an `embed` member, the URL and what it is                       |
+| `(embed)`               | an `embed` member: the URL, or a video uploaded to its `file`   |
 
 One block per paragraph and per heading. A heading converted to a normal block
 in bold renders as a paragraph in a heavier font, and is invisible to every

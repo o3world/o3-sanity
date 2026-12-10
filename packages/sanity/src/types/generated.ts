@@ -873,9 +873,34 @@ export type PullQuote = {
   attribution?: string
 }
 
+export type SanityFileAssetReference = {
+  _ref: string
+  _type: 'reference'
+  _weak?: boolean
+  [internalGroqTypeReferenceTo]?: 'sanity.fileAsset'
+}
+
 export type Embed = {
   _type: 'embed'
   url?: string
+  file?: {
+    asset?: SanityFileAssetReference
+    media?: unknown
+    _type: 'file'
+  }
+  poster?: {
+    asset?: SanityImageAssetReference
+    media?: unknown
+    hotspot?: SanityImageHotspot
+    crop?: SanityImageCrop
+    _type: 'image'
+  }
+  closedCaptions?: {
+    asset?: SanityFileAssetReference
+    media?: unknown
+    _type: 'file'
+  }
+  autoplay?: boolean
   caption?: string
 }
 
@@ -1301,6 +1326,7 @@ export type AllSanitySchemaTypes =
   | Chapter
   | BodyText
   | PullQuote
+  | SanityFileAssetReference
   | Embed
   | Stat
   | Figure
@@ -1665,6 +1691,24 @@ export type INSIGHT_QUERY_RESULT = {
         _key: string
         _type: 'embed'
         url?: string
+        file?: {
+          asset?: SanityFileAssetReference
+          media?: unknown
+          _type: 'file'
+        }
+        poster?: {
+          asset?: SanityImageAssetReference
+          media?: unknown
+          hotspot?: SanityImageHotspot
+          crop?: SanityImageCrop
+          _type: 'image'
+        }
+        closedCaptions?: {
+          asset?: SanityFileAssetReference
+          media?: unknown
+          _type: 'file'
+        }
+        autoplay?: boolean
         caption?: string
       }
     | {
@@ -2577,6 +2621,24 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
               _key: string
               _type: 'embed'
               url?: string
+              file?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              poster?: {
+                asset?: SanityImageAssetReference
+                media?: unknown
+                hotspot?: SanityImageHotspot
+                crop?: SanityImageCrop
+                _type: 'image'
+              }
+              closedCaptions?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              autoplay?: boolean
               caption?: string
             }
           | {
@@ -2693,6 +2755,24 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
                     _key: string
                     _type: 'embed'
                     url?: string
+                    file?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    poster?: {
+                      asset?: SanityImageAssetReference
+                      media?: unknown
+                      hotspot?: SanityImageHotspot
+                      crop?: SanityImageCrop
+                      _type: 'image'
+                    }
+                    closedCaptions?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    autoplay?: boolean
                     caption?: string
                   }
                 | {
@@ -3825,6 +3905,24 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
               _key: string
               _type: 'embed'
               url?: string
+              file?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              poster?: {
+                asset?: SanityImageAssetReference
+                media?: unknown
+                hotspot?: SanityImageHotspot
+                crop?: SanityImageCrop
+                _type: 'image'
+              }
+              closedCaptions?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              autoplay?: boolean
               caption?: string
             }
           | {
@@ -3941,6 +4039,24 @@ export type COLLECTION_INDEX_QUERY_RESULT = {
                     _key: string
                     _type: 'embed'
                     url?: string
+                    file?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    poster?: {
+                      asset?: SanityImageAssetReference
+                      media?: unknown
+                      hotspot?: SanityImageHotspot
+                      crop?: SanityImageCrop
+                      _type: 'image'
+                    }
+                    closedCaptions?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    autoplay?: boolean
                     caption?: string
                   }
                 | {
@@ -4668,6 +4784,24 @@ export type CASE_STUDY_QUERY_RESULT = {
               _key: string
               _type: 'embed'
               url?: string
+              file?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              poster?: {
+                asset?: SanityImageAssetReference
+                media?: unknown
+                hotspot?: SanityImageHotspot
+                crop?: SanityImageCrop
+                _type: 'image'
+              }
+              closedCaptions?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              autoplay?: boolean
               caption?: string
             }
           | {
@@ -5210,6 +5344,24 @@ export type CASE_STUDY_QUERY_RESULT = {
               _key: string
               _type: 'embed'
               url?: string
+              file?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              poster?: {
+                asset?: SanityImageAssetReference
+                media?: unknown
+                hotspot?: SanityImageHotspot
+                crop?: SanityImageCrop
+                _type: 'image'
+              }
+              closedCaptions?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              autoplay?: boolean
               caption?: string
             }
           | {
@@ -5326,6 +5478,24 @@ export type CASE_STUDY_QUERY_RESULT = {
                     _key: string
                     _type: 'embed'
                     url?: string
+                    file?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    poster?: {
+                      asset?: SanityImageAssetReference
+                      media?: unknown
+                      hotspot?: SanityImageHotspot
+                      crop?: SanityImageCrop
+                      _type: 'image'
+                    }
+                    closedCaptions?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    autoplay?: boolean
                     caption?: string
                   }
                 | {
@@ -6519,6 +6689,24 @@ export type PAGE_QUERY_RESULT = {
               _key: string
               _type: 'embed'
               url?: string
+              file?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              poster?: {
+                asset?: SanityImageAssetReference
+                media?: unknown
+                hotspot?: SanityImageHotspot
+                crop?: SanityImageCrop
+                _type: 'image'
+              }
+              closedCaptions?: {
+                asset?: SanityFileAssetReference
+                media?: unknown
+                _type: 'file'
+              }
+              autoplay?: boolean
               caption?: string
             }
           | {
@@ -6635,6 +6823,24 @@ export type PAGE_QUERY_RESULT = {
                     _key: string
                     _type: 'embed'
                     url?: string
+                    file?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    poster?: {
+                      asset?: SanityImageAssetReference
+                      media?: unknown
+                      hotspot?: SanityImageHotspot
+                      crop?: SanityImageCrop
+                      _type: 'image'
+                    }
+                    closedCaptions?: {
+                      asset?: SanityFileAssetReference
+                      media?: unknown
+                      _type: 'file'
+                    }
+                    autoplay?: boolean
                     caption?: string
                   }
                 | {

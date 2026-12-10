@@ -175,3 +175,7 @@ export { RevealSequence } from './components/reveal-sequence'
 export { LayeredMediaReveal } from './components/layered-media-reveal'
 
 export { heroStagger, HERO_ENTRANCE } from './components/hero-cadence'
+
+// VideoPlayer — an uploaded video file, in the browser's own player or as a loop
+export { VideoPlayer } from './components/video-player'
+export type { VideoPlayerProps } from './components/video-player'

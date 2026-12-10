@@ -16,8 +16,9 @@ pnpm dev:web    # o3 on localhost:3000, embedded studio at /studio
 
 GitHub Actions owns every deploy (Vercel git integration is off). Vercel projects `o3-sanity-web` and `o3-sanity-storybook` live in the **O3 World** team.
 
-- **PR → preview**: affected-gated deploy + branch alias `o3-sanity-web-<branch>.vercel.app`, smoke-checked (`/` and `/studio` must answer 200).
-- **Push to `main`** → staging alias + `schema:deploy` to Sanity project `naorcr6k`.
+- **PR into `develop` → preview** over the `development` dataset: affected-gated deploy + branch alias `o3-sanity-web-<branch>.vercel.app`, smoke-checked (`/` and `/studio` must answer 200).
+- **Push to `develop`** → `o3-sanity-web-develop.vercel.app` + `schema:deploy` to the `development` dataset.
+- **Push to `main`** (a release: `develop` merged in) → staging alias + `schema:deploy` to the `production` dataset.
 - **Production** = manual promote (`promote.yml`).
 
 Full env/secret table: [docs/specs/scaffold-plan.md](docs/specs/scaffold-plan.md). Workspace layout, CI, and branch model are documented there too.

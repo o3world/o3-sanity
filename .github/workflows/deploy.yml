@@ -2,9 +2,9 @@ name: Deploy web
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
 
 concurrency:
   group: deploy-web-${{ github.ref }}
@@ -48,7 +48,11 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}
-      NEXT_PUBLIC_SANITY_DATASET: production
+      # The target branch picks the dataset: `main` is staging over production's
+      # content, `develop` and every PR into it read and write `development`.
+      # It wins over the Vercel project's own value because `vercel build` does
+      # not override a variable that is already set.
+      NEXT_PUBLIC_SANITY_DATASET: ${{ (github.base_ref || github.ref_name) == 'main' && 'production' || 'development' }}
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
@@ -84,7 +88,7 @@ jobs:
         with:
           step: start
           token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ github.event_name == 'push' && 'staging-web' || 'preview-web' }}
+          env: ${{ github.event_name != 'push' && 'preview-web' || github.ref_name == 'main' && 'staging-web' || 'develop-web' }}
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Deploy
         id: deploy
@@ -93,8 +97,11 @@ jobs:
           # observed to default a root-cwd prebuilt deploy to production.
           URL=$(vercel deploy --prebuilt --archive=tgz --target=preview --token="$VERCEL_TOKEN")
           echo "url=$URL" >> "$GITHUB_OUTPUT"
+      # A PR *from* develop or main (a release, a back-merge) builds over its
+      # target's dataset, so it must not take its own branch's alias.
       - name: Alias branch
         id: alias
+        if: github.event_name != 'pull_request' || !contains(fromJSON('["main", "develop"]'), github.head_ref)
         uses: ./.github/actions/vercel-alias-branch
         with:
           deployment_url: ${{ steps.deploy.outputs.url }}
@@ -121,7 +128,7 @@ jobs:
         with:
           step: finish
           token: ${{ secrets.GITHUB_TOKEN }}
-          env: ${{ github.event_name == 'push' && 'staging-web' || 'preview-web' }}
+          env: ${{ github.event_name != 'push' && 'preview-web' || github.ref_name == 'main' && 'staging-web' || 'develop-web' }}
           deployment_id: ${{ steps.gh-deploy-start.outputs.deployment_id }}
           status: ${{ job.status }}
           env_url: ${{ steps.alias.outputs.alias_url || steps.deploy.outputs.url }}

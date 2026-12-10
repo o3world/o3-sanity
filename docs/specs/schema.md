@@ -32,7 +32,7 @@ Resolves wayfinder ticket #6. Inputs: the content model (ticket #5, `CONTEXT.md`
 - **`figure`** — image, alt (req), caption (optional).
 - **`stat`** — value (string — supports "89% → 114%"), label.
 - **`chapter`** — kicker, title, body (Portable Text), `details[]` ({label (req), body} — the frame's hairline term/description rows, `2274:4009`). A member of `caseStudy.story`, never a document.
-- **`embed`** — URL (video/oEmbed).
+- **`embed`** — a video: either a URL (video/oEmbed) or an uploaded `file` (MP4/WebM, up to 100 MB), plus caption. A file also takes `poster`, `closedCaptions` (WebVTT) and `autoplay` (muted, looping).
 - **`pullQuote`** — text, attribution (optional).
 
 ## Portable Text (insight bodies, chapter bodies)

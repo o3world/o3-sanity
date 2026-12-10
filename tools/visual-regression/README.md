@@ -1,7 +1,7 @@
 # Visual regression
 
 ```bash
-pnpm vr                       # the stories your change touches, vs the merge base with main
+pnpm vr                       # the stories your change touches, vs the merge base with develop
 pnpm vr --base NickO3/toolbar # vs another ref
 pnpm vr --story hero          # these stories, whatever the diff says
 pnpm vr --all                 # every story
