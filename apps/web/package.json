@@ -12,7 +12,7 @@
     "preview": "pnpm build && pnpm --filter @o3/build-assert assert && next start --port 3612"
   },
   "dependencies": {
-    "@next/third-parties": "^16.4.2",
+    "@next/third-parties": "^16.4.6",
     "@o3/block-spec": "workspace:*",
     "@o3/content-runtime": "workspace:*",
     "@o3/content-ui": "workspace:*",
@@ -25,7 +25,7 @@
     "@sanity/image-url": "^2.1.1",
     "@sanity/visual-editing": "^5.7.3",
     "botid": "^1.5.11",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "next-sanity": "^13.2.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -39,16 +39,16 @@
     "@o3/story-kit": "workspace:*",
     "@o3/tailwind-config": "workspace:*",
     "@o3/typescript-config": "workspace:*",
-    "@storybook/nextjs-vite": "^10.4.1",
+    "@storybook/nextjs-vite": "^10.6.9",
     "@tailwindcss/postcss": "^4.2.4",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@webgpu/types": "^0.1.72",
     "path-to-regexp": "^8.4.2",
-    "storybook": "^10.4.1",
+    "storybook": "^10.6.9",
     "tailwindcss": "^4.2.4",
     "typescript": "^5.7.0",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   }
 }
