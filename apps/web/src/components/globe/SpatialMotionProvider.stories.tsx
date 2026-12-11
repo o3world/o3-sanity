@@ -204,3 +204,46 @@ export const ChoiceSurvivesProviderSwap: Story = {
     await expect(document.documentElement).not.toHaveAttribute('data-spatial-paused')
   },
 }
+
+function OverlappingProviders() {
+  const [second, setSecond] = useState(true)
+  return (
+    <>
+      <button type="button" onClick={() => setSecond(false)}>
+        Unmount second provider
+      </button>
+      <SpatialMotionProvider>
+        <footer>
+          <SpatialMotionControl />
+        </footer>
+      </SpatialMotionProvider>
+      {second && <SpatialMotionProvider>{null}</SpatialMotionProvider>}
+    </>
+  )
+}
+
+/** Still mode belongs to the document: it stays until the last provider unmounts. */
+export const StillModeOutlivesOneProvider: Story = {
+  render: () => <OverlappingProviders />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const control = canvas.getByRole('button', { name: 'Reduce motion' })
+    const root = document.documentElement
+    const originalUrl = location.href
+    const stillUrl = new URL(originalUrl)
+    stillUrl.searchParams.set('spatial-still', '')
+    history.replaceState(history.state, '', stillUrl)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await waitFor(() => expect(control).toBeDisabled())
+    await expect(root).toHaveAttribute('data-spatial-still')
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Unmount second provider' }))
+    await expect(control).toBeDisabled()
+    await expect(root).toHaveAttribute('data-spatial-still')
+
+    history.replaceState(history.state, '', originalUrl)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await waitFor(() => expect(control).toBeEnabled())
+    await expect(root).not.toHaveAttribute('data-spatial-still')
+  },
+}
