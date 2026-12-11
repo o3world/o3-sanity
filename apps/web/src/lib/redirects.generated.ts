@@ -301,6 +301,12 @@ export const GENERATED_REDIRECTS: readonly GeneratedRedirect[] = [
     destination: '/solutions',
   },
   {
+    // The homepage document's slug, which the catch-all would otherwise serve
+    // as a second copy of `/`.
+    source: '/index',
+    destination: '/',
+  },
+  {
     source: '/industry/ecommerce',
     destination: '/work',
   },
@@ -1135,6 +1141,11 @@ export const GENERATED_REDIRECTS: readonly GeneratedRedirect[] = [
     destination: '/solutions',
   },
   {
+    // The `+` is escaped: unescaped, path-to-regexp reads it as a quantifier.
+    source: '/services/data-analysis-\\+-benchmarking',
+    destination: '/solutions',
+  },
+  {
     source: '/services/data-analysis-benchmarking',
     destination: '/solutions',
   },
@@ -1309,6 +1320,10 @@ export const GENERATED_REDIRECTS: readonly GeneratedRedirect[] = [
     destination: 'https://www.o3xo.ai/case-studies/e-hazard/',
   },
   {
+    source: '/work/case-studies-ironman-digital-experience-drupal-acquia',
+    destination: '/work/ironman-digital-experience-drupal-acquia',
+  },
+  {
     source: '/work/college-hunks',
     destination: '/work',
   },
@@ -1338,6 +1353,10 @@ export const GENERATED_REDIRECTS: readonly GeneratedRedirect[] = [
   },
   {
     source: '/work/la-colombe',
+    destination: '/work',
+  },
+  {
+    source: '/work/lacolombe',
     destination: '/work',
   },
   {

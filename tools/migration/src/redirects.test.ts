@@ -85,10 +85,12 @@ describe('the committed redirect table', () => {
   // of 272 (ADR 0017). A `*` is allowed only on a final `:param`, the catch-all
   // form `resolve` reads. An `@` is a literal to Next's matcher, and WordPress
   // put one in every retina upload's name (`…@2x.webp`).
+  // `\\+` is the one escape allowed: a literal `+` in an indexed URL, which
+  // path-to-regexp would otherwise read as a quantifier.
   it('holds only sources Next.js can match on', () => {
     for (const { source } of redirects) {
       expect(source, `${source} is not a plain path`).toMatch(
-        /^\/[A-Za-z0-9/_.:@-]*(\/:[A-Za-z]+\*)?$/,
+        /^\/(?:[A-Za-z0-9/_.:@-]|\\\+)*(\/:[A-Za-z]+\*)?$/,
       )
     }
   })
