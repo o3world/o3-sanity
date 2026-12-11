@@ -151,7 +151,7 @@ describe('the collection indexes', () => {
     expect(crumbUrls(html).at(-1)).toMatch(/\/insights$/)
   })
 
-  it('give a filtered page the trail of the index it canonicalizes to', async () => {
+  it('give a filtered page the trail of its unfiltered index', async () => {
     const { html } = await renderRoute(buildIndexRoute(insightIndex), {
       data: withIndexChrome(anInsightsPage()),
       params: { category: 'design' },

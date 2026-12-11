@@ -23,13 +23,24 @@ describe('terminalHref', () => {
       href: '/about',
       collapsed: false,
     })
-    expect(terminalHref('http://o3world.com/news/why-1682-and-why-not-forge')?.href).toMatch(
-      /^\/(insights\/|1682)/,
+    expect(terminalHref('http://o3world.com/news/why-1682-and-why-not-forge')?.href).toBe(
+      '/insights/innovation-conference',
     )
   })
 
   it('flags a redirect that lands a specific page on an index', () => {
     expect(terminalHref('/about/team/mike-gadsby')).toEqual({ href: '/about', collapsed: true })
+    expect(terminalHref('/innovation-programs')).toEqual({ href: '/solutions', collapsed: true })
+  })
+
+  it('does not flag a redirect to a section of a page', () => {
+    expect(terminalHref('/careers')).toEqual({ href: '/about#careers', collapsed: false })
+  })
+
+  it('matches a source whatever its case, as Next does', () => {
+    expect(terminalHref('/Perspectives/Digital-Accessibility-Resources/')?.href).toBe(
+      '/insights/Digital-Accessibility-Resources',
+    )
   })
 
   it('leaves alone a link that already resolves, and anything external', () => {

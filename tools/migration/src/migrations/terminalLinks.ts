@@ -22,7 +22,10 @@ function segments(path: string): string[] {
   return path.split('/').filter(Boolean)
 }
 
-/** Next's reading of a source: literal segments, `:param`, a trailing `:param*`. */
+/**
+ * Next's reading of a source: literal segments matched without regard to
+ * case, `:param`, a trailing `:param*`.
+ */
 function matchRule(path: string): string | undefined {
   const parts = segments(path)
   for (const { source, destination } of GENERATED_REDIRECTS) {
@@ -37,7 +40,7 @@ function matchRule(path: string): string | undefined {
         params[part.slice(1)] = parts[i]!
         return true
       }
-      return part === parts[i]
+      return part.toLowerCase() === parts[i]!.toLowerCase()
     })
     if (!ok) continue
     if (catchAll) params[last!.slice(1, -1)] = parts.slice(fixed.length).join('/')
@@ -63,10 +66,15 @@ export function terminalHref(href: string): TerminalHref | null {
   const next = destination.includes('#') ? destination : `${destination}${suffix}`
   if (next === href) return null
 
-  const from = segments(trimmed)
-  const to = segments(destination.replace(SITE_ORIGIN, '').replace(/[?#].*$/, ''))
+  // Collapsed: the page the link named is gone from the destination — its
+  // last segment is not there, and no fragment points at a part of the page.
+  const last = segments(trimmed).at(-1)?.toLowerCase()
+  const to = segments(destination.replace(/[?#].*$/, '')).map((part) => part.toLowerCase())
   const collapsed =
-    !/^https?:/.test(destination) && from.length > to.length && !to.includes(from.at(-1)!)
+    !/^https?:/.test(destination) &&
+    !destination.includes('#') &&
+    last !== undefined &&
+    !to.includes(last)
   return { href: next, collapsed }
 }
 

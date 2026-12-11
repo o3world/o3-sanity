@@ -22,7 +22,8 @@ const SEO = {
   title: 'Work',
   description:
     'The work, framed around the second problem — the deeper one we found, not the deliverable.',
-  // Paginated pages canonicalize to the unpaginated index, and the breadcrumb follows.
+  // The prefix each page of the index builds its own canonical from. The
+  // breadcrumb names the unpaginated index.
   path: collectionPrefixes().caseStudy,
 } satisfies DocumentSeo
 

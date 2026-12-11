@@ -586,10 +586,10 @@ describe('insights index metadata', () => {
   })
 
   /**
-   * The one override an index does NOT honour. A collection index's URL is the
-   * route's, and the route canonicalizes every paginated and filtered page
-   * back to it — an editor-typed canonical would break that rule for the whole
-   * collection at once, so the field is ignored here rather than obeyed.
+   * The one override an index does NOT honour. A collection index's URLs are
+   * the route's, and one document's `seo` serves every page and filter of it —
+   * an editor-typed canonical would move the whole collection at once, so the
+   * field is ignored here rather than obeyed.
    */
   it('ignores a canonical typed onto the document', async () => {
     const { metadata } = await renderRoute(route, {

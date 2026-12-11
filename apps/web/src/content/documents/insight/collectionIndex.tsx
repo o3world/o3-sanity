@@ -27,9 +27,8 @@ type Props = IndexRendererProps<typeof INSIGHTS_PAGE_QUERY>
 const SEO = {
   title: 'Insights',
   description: 'Notes from inside the work — what we tried, and what broke.',
-  // Paginated and filtered pages canonicalize to the unpaginated index:
-  // `/insights/page/2` and `/insights/category/design` are the same
-  // collection, not further documents. The breadcrumb follows the canonical.
+  // The prefix every page and filter of the index builds its own canonical
+  // from. The breadcrumb names the unpaginated index.
   path: collectionPrefixes().insight,
 } satisfies DocumentSeo
 

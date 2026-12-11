@@ -112,7 +112,7 @@ const PAGE_AFTER_FIRST = '(?<page>[2-9]|[1-9][0-9]+)'
  * still matches its own source redirects forever.
  *
  * So the hop lands on `/insights/page/2?page=2` — inert, since the route reads
- * segments, and the canonical is the bare index either way. And `?page=1`,
+ * segments, and the canonical is built from those segments, not the query. And `?page=1`,
  * `?page=0` and `?page=abc` are left alone rather than sent to the bare index,
  * which is a URL they would arrive at still carrying the parameter that matched.
  * Both would cost middleware on every request to a URL that is otherwise served
