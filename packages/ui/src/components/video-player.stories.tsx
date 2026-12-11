@@ -116,7 +116,7 @@ const restorePage = () => {
 
 /**
  * The browser pauses a clip on a visible page: it resumes without controls. A
- * second pause brings the controls, and coming back to the page tries again.
+ * second pause may be the visitor's, so it brings the controls and is kept.
  */
 export const AutoplayPausedByTheBrowser: Story = {
   args: { autoplay: true },
@@ -134,8 +134,7 @@ export const AutoplayPausedByTheBrowser: Story = {
     await expect(video.controls).toBe(true)
     showPage(true)
     await settle()
-    await expect(video.paused).toBe(false)
-    await expect(video.controls).toBe(false)
+    await expect(video.paused).toBe(true)
   },
 }
 
@@ -202,6 +201,38 @@ export const AutoplayPausedByTheVisitor: Story = {
     showPage(true)
     await settle()
     await expect(video.paused).toBe(false)
+  },
+}
+
+/** A pause in the picture-in-picture window is the visitor's, page hidden or not. */
+export const AutoplayPausedInItsOwnWindow: Story = {
+  args: { autoplay: true },
+  beforeEach: () => () => {
+    restorePage()
+    Reflect.deleteProperty(document, 'pictureInPictureElement')
+  },
+  play: async ({ canvasElement }) => {
+    const video = videoIn(canvasElement)
+    await waitFor(() => expect(video.paused).toBe(false))
+    Object.defineProperty(document, 'pictureInPictureElement', { configurable: true, value: video })
+    showPage(false)
+    video.pause()
+    await settle()
+    showPage(true)
+    await settle()
+    await expect(video.paused).toBe(true)
+    await expect(video.controls).toBe(true)
+  },
+}
+
+/** A clip that breaks while it plays shows the controls. */
+export const AutoplayThatBreaks: Story = {
+  args: { autoplay: true },
+  play: async ({ canvasElement }) => {
+    const video = videoIn(canvasElement)
+    await waitFor(() => expect(video.paused).toBe(false))
+    video.dispatchEvent(new Event('error'))
+    await waitFor(() => expect(video.controls).toBe(true))
   },
 }
 

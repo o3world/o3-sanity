@@ -53,11 +53,12 @@ export type VideoPlayerProps = {
  * button that keyboard focus reveals, holds it still (WCAG 2.2.2). What the
  * visitor chooses is kept, and the controls stay once they have chosen.
  *
- * A pause the visitor did not make is the browser's: any pause while there are
- * no controls, or one that comes as the page is hidden. The clip resumes when
- * the page or the clip is back in view. On a visible page it is tried again
- * once, and a clip that cannot run shows the controls, as one held by the
- * visitor or by reduced motion does, so there is always a way to play it.
+ * A pause that comes as the page is hidden is the browser's, and the clip
+ * resumes when the page is back. So is the first pause on a visible page while
+ * there are no controls, and the clip is started again at once. A second one is
+ * kept, because it may be the visitor using the browser's own menu. A clip that
+ * cannot run shows the controls, as one held by the visitor or by reduced
+ * motion does, so there is always a way to play it.
  */
 export function VideoPlayer({
   src,
@@ -89,8 +90,9 @@ export function VideoPlayer({
   const starting = useRef(false)
   // The one retry is spent. The clip or the page coming back into view renews it.
   const retried = useRef(false)
-  // When the visitor last paused with the controls, by the event's clock.
-  const pausedAt = useRef(-Infinity)
+  // The last pause taken as the visitor's: when, by the event's clock, and the
+  // choice it replaced.
+  const lastPause = useRef<{ at: number; was: boolean | null }>({ at: -Infinity, was: null })
 
   const start = useCallback(() => {
     const element = video.current
@@ -122,7 +124,8 @@ export function VideoPlayer({
     // A browser may pause the clip just before it reports the page hidden.
     const onHide = () => {
       if (document.visibilityState !== 'hidden') return
-      if (performance.now() - pausedAt.current < LEAVING) setChoice((was) => was === false || was)
+      const { at, was } = lastPause.current
+      if (performance.now() - at < LEAVING) setChoice(was)
     }
     document.addEventListener('visibilitychange', onHide)
     return () => {
@@ -150,7 +153,8 @@ export function VideoPlayer({
       document.removeEventListener('visibilitychange', resume)
       window.removeEventListener('pageshow', resume)
     }
-  }, [running, autoplay, start])
+    // A new file loads paused, without a pause event.
+  }, [running, autoplay, start, src])
 
   const player = (
     // eslint-disable-next-line jsx-a11y/media-has-caption -- the captions file is the editor's to add
@@ -181,17 +185,20 @@ export function VideoPlayer({
           setChoice(true)
       }}
       onPause={(event) => {
-        if (!running || !event.currentTarget.paused) return
-        if (document.visibilityState === 'hidden') return
-        if (choice) {
-          pausedAt.current = event.timeStamp
+        const element = event.currentTarget
+        if (!running || !element.paused) return
+        // Its own window has a pause button, and outlives the page being hidden.
+        const floating = document.pictureInPictureElement === element
+        if (!floating && document.visibilityState === 'hidden') return
+        if (floating || choice || retried.current) {
+          if (!floating) lastPause.current = { at: event.timeStamp, was: choice }
           setChoice(false)
-        } else if (retried.current) setRefused(true)
-        else {
+        } else {
           retried.current = true
           start()
         }
       }}
+      onError={() => setRefused(true)}
       className={cn('rounded-card bg-ink aspect-video w-full', className)}
     >
       {closedCaptions ? (
