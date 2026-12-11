@@ -266,14 +266,19 @@ describe('work index metadata', () => {
     expect(metadata.title).toBe('Work')
   })
 
-  it('keeps the canonical on the unpaginated index for a paginated request', async () => {
+  it('names a paginated page as its own canonical', async () => {
     const { metadata } = await renderRoute(route, {
       data: withIndexChrome(aCaseStudiesPage(cards, 20), chrome()),
       params: { page: '2' },
     })
 
-    expect(String(metadata.alternates?.canonical)).toContain('/work')
-    expect(String(metadata.alternates?.canonical)).not.toContain('/page/')
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/work\/page\/2$/)
+  })
+
+  it('names the bare index as its own canonical', async () => {
+    const { metadata } = await renderRoute(route, { data: withIndexChrome(feed(), chrome()) })
+
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/work$/)
   })
 
   it('ignores a canonical typed onto the document', async () => {

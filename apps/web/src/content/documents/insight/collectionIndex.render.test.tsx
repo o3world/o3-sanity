@@ -508,8 +508,7 @@ describe('insights index authored bands', () => {
  *
  * Three tiers: the document's `seo` overrides win, the entry's static SEO is
  * the fallback, Site Settings is the floor. The canonical is in none of them —
- * it is the ROUTE's, which is what keeps a paginated or filtered URL from
- * being indexed as a document of its own.
+ * it is the ROUTE's: every page and filter of the index names its own path.
  */
 describe('insights index metadata', () => {
   const feed = () => anInsightsPage(manyInsights(3), 3)
@@ -541,7 +540,7 @@ describe('insights index metadata', () => {
     expect(metadata.title).toBe('Insights')
   })
 
-  it('keeps the canonical on the unpaginated index for a paginated request', async () => {
+  it('names a paginated page as its own canonical', async () => {
     const { metadata } = await renderRoute(route, {
       // A collection long enough for the page to exist: this test is about
       // the tag on a page that does, not about the 404 above.
@@ -549,17 +548,25 @@ describe('insights index metadata', () => {
       params: { page: '2' },
     })
 
-    expect(metadata.alternates?.canonical).toContain('/insights')
-    expect(String(metadata.alternates?.canonical)).not.toContain('/page/')
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/insights\/page\/2$/)
   })
 
-  it('keeps the canonical on the unfiltered index for a filtered request', async () => {
+  it('names a filtered page as its own canonical', async () => {
     const { metadata } = await renderRoute(route, {
       data: withIndexChrome(feed(), aCollectionIndex()),
       params: { category: 'design' },
     })
 
-    expect(String(metadata.alternates?.canonical)).not.toContain('category=')
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/insights\/category\/design$/)
+  })
+
+  it('names a filtered, paginated page as its own canonical', async () => {
+    const { metadata } = await renderRoute(route, {
+      data: withIndexChrome(anInsightsPage(manyInsights(12), 40), aCollectionIndex()),
+      params: { category: 'design', page: '3' },
+    })
+
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/insights\/category\/design\/page\/3$/)
   })
 
   /**

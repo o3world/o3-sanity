@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { currentReadMode, sanityFetch, type ReadMode } from '#live'
 import { getSiteSettings } from '../siteSettings'
 import { pageRange } from './pagination'
-import { readIndexState } from './indexPaths'
+import { indexHref, readIndexState } from './indexPaths'
 import { atLeastOne, publishedIndexTotal, publishedSlugs } from './staticParams'
 import { capToBudget, prerenderBudget } from './prerenderBudget'
 import { buildDocumentMetadata, type DocumentSeo, type SeoOverrides } from '../seo'
@@ -106,7 +106,7 @@ export type IndexParams = Record<string, string | string[] | undefined>
  * which `generateStaticParams` they take.
  */
 export interface IndexRouteShim {
-  readonly generateMetadata: () => Promise<Metadata>
+  readonly generateMetadata: (props: { params?: Promise<IndexParams> }) => Promise<Metadata>
   readonly Page: (props: { params?: Promise<IndexParams> }) => Promise<JSX.Element>
   /** For `<prefix>/page/[page]`. */
   readonly pageParams: () => Promise<Array<{ page: string }>>
@@ -379,13 +379,13 @@ export function buildIndexRoute<Q extends string>(entry: IndexEntry<Q>): IndexRo
    * Three tiers (#26, #349): the document's own `seo` overrides win, the
    * entry's static SEO is the fallback, and Site Settings is the floor.
    *
-   * `path` is the ENTRY's throughout, never the document's — the route owns
-   * the URL, so the canonical is the route's fact. It is what keeps
-   * `/insights/page/2` and `/insights/category/design` canonicalizing to the
-   * unpaginated index rather than being indexed as documents of their own, and
-   * it means no value an editor can type moves the page.
+   * `path` is the ENTRY's prefix plus the request's own page and facet
+   * segments, never the document's — the route owns the URL, so the canonical
+   * is the route's fact. Every page of the index names itself: pointing
+   * `/insights/page/2` at `/insights` claims two different lists are one page,
+   * which Google overrules and reports as an alternate canonical.
    */
-  const generateMetadata: IndexRouteShim['generateMetadata'] = async () => {
+  const generateMetadata: IndexRouteShim['generateMetadata'] = async ({ params }) => {
     const read = metadataRead(await currentReadMode())
     const doc = await fetchDocument(read)
     const authored = (doc as { seo?: SeoOverrides | null } | null)?.seo
@@ -405,11 +405,9 @@ export function buildIndexRoute<Q extends string>(entry: IndexEntry<Q>): IndexRo
      * Every override an index honours EXCEPT `canonical`.
      *
      * A detail page may point its canonical elsewhere — that is what the field
-     * is for, and `buildDocumentMetadata` obeys it. An index may not. This
-     * route canonicalizes every paginated and filtered page back to the bare
-     * index, so one editor-typed URL would redirect the whole collection's
-     * crawl at once, and the value that decides it is the route's `path`
-     * rather than anything in the dataset.
+     * is for, and `buildDocumentMetadata` obeys it. An index may not. One
+     * document's `seo` serves every page and filter of the collection, so one
+     * editor-typed URL would redirect the whole collection's crawl at once.
      *
      * Dropped rather than gated in the schema: `seo` is one shared object on
      * every document, and forking it per type to hide one field would cost
@@ -417,9 +415,13 @@ export function buildIndexRoute<Q extends string>(entry: IndexEntry<Q>): IndexRo
      */
     const seo = authored ? { ...authored, canonical: null } : authored
 
+    // An impossible state 404s in the Page; its metadata names the bare index.
+    const state = readIndexState(facetNames, (await params) ?? {})
+    const path = state ? indexHref(entry.seo.path, state) : entry.seo.path
+
     return buildDocumentMetadata({
       seo,
-      doc: entry.seo,
+      doc: { ...entry.seo, path },
       settings: await getSiteSettings(),
     })
   }
