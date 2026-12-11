@@ -76,7 +76,7 @@ const DEFAULT_VIEWPORTS: Viewport[] = [
 const HELP = `
 pnpm vr — visual regression for the stories your change touches
 
-  pnpm vr                          compare against the merge base with main
+  pnpm vr                          compare against the merge base with develop
   pnpm vr --base NickO3/toolbar    compare against another ref
   pnpm vr --all                    every story, not just the affected ones
   pnpm vr --story hero             these stories, whatever the diff says (repeatable)
@@ -90,7 +90,7 @@ Options
   --figma               compare against Figma rather than the merge base (#326)
   --accept              write this run's scores into the ledger (#339); with --story, only those
   --strict              also fail on a pairing nobody has accepted — what CI runs
-  --base <ref>          baseline ref (default: main)
+  --base <ref>          baseline ref (default: develop)
   --all                 ignore the change graph, take every story
   --story <substring>   compare stories matching id or title, repeatable; implies --all scope
   --viewports <list>    e.g. 402,1440 or mobile:402x844,desktop:1440x900
@@ -368,7 +368,7 @@ async function main(): Promise<void> {
       figma: { type: 'boolean', default: false },
       accept: { type: 'boolean', default: false },
       strict: { type: 'boolean', default: false },
-      base: { type: 'string', default: 'main' },
+      base: { type: 'string', default: 'develop' },
       all: { type: 'boolean', default: false },
       story: { type: 'string', multiple: true, default: [] },
       viewports: { type: 'string' },

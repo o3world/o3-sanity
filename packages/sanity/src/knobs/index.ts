@@ -20,6 +20,7 @@ import { buttonKnobs } from './button'
 import { buttonGroupKnobs } from './buttonGroup'
 import { caseShowcaseSectionKnobs } from './caseShowcaseSection'
 import { ctaSectionKnobs } from './ctaSection'
+import { embedKnobs } from './embed'
 import { statsSectionKnobs } from './statsSection'
 import { featureGridSectionKnobs } from './featureGridSection'
 import { formSectionKnobs } from './formSection'
@@ -44,6 +45,7 @@ export { buttonGroupKnobs } from './buttonGroup'
 export { caseShowcaseSectionKnobs } from './caseShowcaseSection'
 export { ctaSectionKnobs } from './ctaSection'
 export { decorationKnob } from './decoration'
+export { embedKnobs } from './embed'
 export { statsSectionKnobs } from './statsSection'
 export { featureGridSectionKnobs } from './featureGridSection'
 export { formSectionKnobs } from './formSection'
@@ -108,7 +110,7 @@ export const BLOCK_KNOBS: Readonly<Record<string, BlockKnobs>> = {
  * reached through its host block instead (ADR 0021).
  *
  * **Only the objects that have design options are here, and absence is not a
- * migration state.** `figure`, `stat`, `chapter`, `embed` and the rest carry
+ * migration state.** `figure`, `stat`, `chapter` and the rest carry
  * nothing but editorial fields, so there is nothing for an instance menu to
  * offer and no declaration to write. What would be a miss — a shared object
  * that publishes a closed value set and declares no knob — fails
@@ -124,4 +126,5 @@ export const OBJECT_KNOBS: Readonly<Record<string, ObjectKnobs>> = {
   [backgroundMediaKnobs.type]: backgroundMediaKnobs,
   [buttonKnobs.type]: buttonKnobs,
   [buttonGroupKnobs.type]: buttonGroupKnobs,
+  [embedKnobs.type]: embedKnobs,
 }

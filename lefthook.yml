@@ -18,4 +18,4 @@ pre-commit:
 pre-push:
   commands:
     verify:
-      run: TURBO_SCM_BASE=origin/main TURBO_CONCURRENCY=6 pnpm verify
+      run: TURBO_SCM_BASE=origin/develop TURBO_CONCURRENCY=6 pnpm verify

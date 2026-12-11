@@ -73,15 +73,15 @@ cmd_new() {
     base_ref="$branch"
     git worktree add "$path" "$branch"
   else
-    # A fresh branch starts from the remote, never the local `main` ref. The
-    # main checkout usually sits on a feature branch, so its `main` goes stale
+    # A fresh branch starts from the remote, never a local `develop` ref. The
+    # main checkout usually sits on a feature branch, so a local ref goes stale
     # the moment anything merges, and a worktree cut from it starts behind
     # without ever saying so.
-    base_ref="origin/main"
-    git fetch --quiet origin || die "cannot fetch origin — a new branch has to start from origin/main"
-    # --no-track: a ticket branch is nobody's upstream, and tracking origin/main
-    # would make a bare `git push` from the worktree aim at main.
-    git worktree add --no-track -b "$branch" "$path" origin/main
+    base_ref="origin/develop"
+    git fetch --quiet origin || die "cannot fetch origin — a new branch has to start from origin/develop"
+    # --no-track: a ticket branch is nobody's upstream, and tracking origin/develop
+    # would make a bare `git push` from the worktree aim at develop.
+    git worktree add --no-track -b "$branch" "$path" origin/develop
   fi
 
   # What this checkout starts on, read from the new worktree rather than from
@@ -206,8 +206,8 @@ cmd_ls() {
 
 # Drop one checkout, and its branch only when the branch is redundant.
 #
-# `git branch -d` is the whole safety argument for `reap`: it refuses a branch
-# whose commits are not already on main, so removing a checkout can never
+# Being merged is the whole safety argument for `reap`: a branch goes only when
+# its commits are already on origin/develop or on this checkout's HEAD, so removing a checkout can never
 # strand work. Fourteen of the branches behind the August 2026 cleanup had
 # never been pushed anywhere — the ref in the main checkout was the only copy.
 remove_worktree() { # <path> -> 1 if the checkout is dirty
@@ -215,10 +215,12 @@ remove_worktree() { # <path> -> 1 if the checkout is dirty
   branch="$(git -C "$path" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
   git worktree remove "$path" || return 1
 
-  if git branch -d "$branch" 2>/dev/null; then
+  # `-d` alone asks about this checkout's HEAD, which is rarely develop.
+  if git merge-base --is-ancestor "$branch" origin/develop 2>/dev/null &&
+    git branch -D "$branch" 2>/dev/null || git branch -d "$branch" 2>/dev/null; then
     echo "removed $path and merged branch $branch"
   else
-    echo "removed $path — branch $branch kept (not merged into main)"
+    echo "removed $path — branch $branch kept (not merged)"
   fi
   git worktree prune
 }
@@ -330,7 +332,7 @@ cmd_reap() {
 
   echo
   if [[ $apply == "--yes" ]]; then
-    echo "reaped $reap, kept $kept. Branches are kept unless already on main."
+    echo "reaped $reap, kept $kept. Branches are kept unless already merged."
   elif [[ $reap -gt 0 ]]; then
     echo "$reap to reap, $kept kept. Nothing removed — run \`pnpm wt reap --yes\` to apply."
   else

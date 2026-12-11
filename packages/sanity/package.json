@@ -33,6 +33,7 @@
     "./brand": "./src/brand.ts",
     "./client": "./src/client.ts",
     "./constants": "./src/constants.ts",
+    "./file": "./src/file.ts",
     "./image": "./src/image.ts",
     "./knobs": "./src/knobs/index.ts",
     "./queries": "./src/queries.ts",

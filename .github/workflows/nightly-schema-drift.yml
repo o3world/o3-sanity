@@ -41,7 +41,10 @@ jobs:
       TITLE: 'Nightly: the production schema has drifted from the repo'
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # `main` is what deploys the production schema, whatever the default branch is.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: ./.github/actions/setup
       - name: Check the deployed schema
         id: check

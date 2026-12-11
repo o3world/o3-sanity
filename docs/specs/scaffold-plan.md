@@ -30,7 +30,8 @@ packages/
 
 ## Branch & deploy model
 
-- **`main` is the only long-lived branch.** PRs → affected-gated preview deploys with stable branch aliases (`o3-web-<slug>.vercel.app`).
+- **`develop` takes the work; `main` takes releases.** PRs target `develop` → affected-gated preview deploys with stable branch aliases (`o3-web-<slug>.vercel.app`).
+- **Push to `develop`** → develop alias, over the `development` dataset, + `schema:deploy` to it.
 - **Push to `main`** → staging alias (`o3-web-staging.vercel.app`) + `schema:deploy`.
 - **Production = manual promote** (`promote.yml`, workflow_dispatch + SHA). Auto-creates a GitHub release (date+SHA, commit-derived notes). **No Changesets.**
 - Two Vercel projects: `o3-web`, `o3-storybook`. Root `vercel.json`: `{ git: { deploymentEnabled: false } }` — GitHub Actions owns every deploy.
@@ -39,7 +40,7 @@ packages/
 
 - `.github/actions/setup` (node from `.nvmrc` → pnpm → store cache → frozen install), `gh-deployment`, `vercel-alias-branch` + `branch-aliases.yml` — near-verbatim.
 - `checks.yml` — matrix `lint | typecheck | build`; turbo `--affected` + remote cache (`TURBO_TOKEN`/`TURBO_TEAM`); the `TURBO_SCM_BASE` resolution + unresolvable-base fallback; `sanity-typegen` drift job. No test/e2e/benchmark legs.
-- `deploy.yml` — web deploy on PR (affected-gated) and main push; `schema:deploy` on push; gh-deployment records + branch alias.
+- `deploy.yml` — web deploy on PR (affected-gated) and on `develop` and `main` pushes; `schema:deploy` on push; gh-deployment records + branch alias.
 - `deploy-storybook.yml` — path-filtered, `--cwd apps/storybook` (load-bearing), basic-auth gated, **post-deploy curl smoke check** (the one "test" this repo keeps).
 - `promote.yml` — simplified per above.
 - `cleanup-gh-deployments.yml`, `cleanup-vercel-aliases.yml` — env/project lists edited.
@@ -47,7 +48,7 @@ packages/
 ## Root tooling
 
 - pnpm 10 / Node 22 (`.nvmrc`). turbo (`build/dev/lint/typecheck/format/build-storybook`, `$TURBO_ROOT$` input trick, `globalDependencies` on typescript-config).
-- lefthook: pre-commit eslint + prettier (`stage_fixed`) + typecheck `--affected` + typegen-on-schema-edit; pre-push `verify` = `turbo run lint typecheck build --affected` with `TURBO_SCM_BASE=origin/main`.
+- lefthook: pre-commit eslint + prettier (`stage_fixed`) + typecheck `--affected` + typegen-on-schema-edit; pre-push `verify` = `turbo run lint typecheck build --affected` with `TURBO_SCM_BASE=origin/develop`.
 - syncpack (workspace-pin + peer-ignore groups), knip (small entry list), prettier (vtx settings), root tsconfig extending `typescript-config/base`.
 - ESLint: shared config + `eslint-config-next` scoped to `apps/web/**` (plugin-redefinition gotcha); keep the Storybook studio-import ban and SanityImage-boundary rule ideas; no test plugins.
 - Scripts kept: `check-install-drift.mjs` only. No db/proxy/queue/coverage/dataset scripts.

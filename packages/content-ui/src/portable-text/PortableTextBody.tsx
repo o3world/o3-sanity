@@ -3,9 +3,9 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '@o3/ui'
 
+import { Embed, type EmbedProps } from '../blocks/base/embed/Embed'
 import { SanityImage } from '../SanityImage'
 import { ARTICLE_COLUMN } from '../imageSizes'
-import { toEmbedSrc } from './embedSrc'
 
 const bodyVariants = cva('text-fg max-w-prose [&>:first-child]:mt-0 [&>:last-child]:mb-0', {
   variants: {
@@ -96,26 +96,7 @@ function componentsFor(figureSizes: string, leadKey?: string): PortableTextCompo
           </figure>
         )
       },
-      embed: ({ value }) => {
-        const embed = value as { url?: string | null; caption?: string | null }
-        if (!embed.url) return null
-        return (
-          <figure className="my-10">
-            <div className="rounded-card bg-ink aspect-video overflow-hidden">
-              <iframe
-                src={toEmbedSrc(embed.url)}
-                title={embed.caption ?? 'Embedded media'}
-                className="h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-            {embed.caption ? (
-              <figcaption className="text-fg-subtle mt-3 text-sm">{embed.caption}</figcaption>
-            ) : null}
-          </figure>
-        )
-      },
+      embed: ({ value }) => <Embed {...(value as EmbedProps)} className="my-10" />,
       pullQuote: ({ value }) => {
         const quote = value as { text?: string | null; attribution?: string | null }
         if (!quote.text) return null

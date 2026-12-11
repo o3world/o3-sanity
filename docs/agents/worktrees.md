@@ -28,18 +28,18 @@ is exactly the sequence #25 describes in prose.
 assignee, so the frontier rules are enforced where work actually starts rather
 than in a document nobody re-reads. `--force` overrides both.
 
-**It fetches, and cuts the branch from `origin/main`.** Not from the local
-`main` ref: the main checkout usually sits on a feature branch, so its `main`
+**It fetches, and cuts the branch from `origin/develop`.** Not from a local
+ref: the main checkout usually sits on a feature branch, so its `develop`
 goes stale the moment anything merges, and a worktree cut from it starts behind
 without saying so. Nobody has to reset anything first. Resuming a ticket whose
 branch already exists checks that branch out as it stands — moving it onto a
-newer main is the session's call, not the script's. Either way the summary block
+newer develop is the session's call, not the script's. Either way the summary block
 names the base commit the checkout starts on:
 
 ```
   #167  pnpm wt new branches from a stale local main
   branch  feat/167-pnpm-wt-new-branches-from-a-stale-local
-  base    31945ac  origin/main  perf: reclaim shared JavaScript and enforce PR…
+  base    31945ac  origin/develop  perf: reclaim shared JavaScript and enforce PR…
 ```
 
 ## Or from Orca
@@ -218,14 +218,14 @@ handled and expensive only when ignored.
 
 The discipline instead:
 
-- **Rebase on `main` before you merge**, not after you've finished. A worktree
-  that hasn't seen main in a day is the expensive case.
+- **Rebase on `develop` before you merge**, not after you've finished. A worktree
+  that hasn't seen develop in a day is the expensive case.
 - **Lockfile conflicts resolve by regenerating**, never by hand-merging: take
-  `main`'s `pnpm-lock.yaml`, re-run `pnpm install`, commit the result.
+  `develop`'s `pnpm-lock.yaml`, re-run `pnpm install`, commit the result.
 
 ## Merging
 
-While the repo is early: **branch locally, merge locally, push to `main`.** Run
+While the repo is early: **branch locally, merge locally, push to `develop`.** Run
 `pnpm test` and `pnpm verify` in the worktree as the checkpoint — don't open a PR
 and wait for CI to go green before merging. Reserve branch + PR + wait-for-checks
 for changes that are genuinely risky or that another live session is editing.

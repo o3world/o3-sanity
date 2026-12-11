@@ -89,6 +89,13 @@ The board is [org Project 5](https://github.com/orgs/o3world/projects/5): `Board
 sub-issues_ workflow means attaching a ticket to a map puts it on the board — one more reason
 attachment is not optional.
 
+### Branches
+
+**Work branches from `develop` and merges back into `develop`.** `develop` reads the `development`
+dataset and deploys to `o3-sanity-web-develop.vercel.app`. A release merges `develop` into `main`,
+which deploys staging over `production`'s content. Production ships only when someone runs
+`promote.yml`. The full table is in [`docs/agents/ops.md`](./docs/agents/ops.md) → Deployments.
+
 ### Spec, tickets, implement
 
 Work moves through three commands, in this order. **All three are `disable-model-invocation: true`
@@ -361,7 +368,7 @@ migration batch or a new block — not after every edit, and never in watch mode
 No git hook runs tests, and `pnpm verify` does not either. CI runs the suite as its own job.
 
 **`pnpm vr` answers a different question than the suite does** — not "did it break?" but "what does
-it look like now?". It builds Storybook for your working tree and for the merge base with `main`,
+it look like now?". It builds Storybook for your working tree and for the merge base with `develop`,
 screenshots the stories your change can reach at two viewports, and opens a pixel diff. Local only:
 no baselines are committed and nothing is uploaded. See
 [`tools/visual-regression/README.md`](./tools/visual-regression/README.md), and tag a story
