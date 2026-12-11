@@ -1,11 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { cn } from '../lib/utils'
 import { useOrbitalMotion } from './motion-clock'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
+/** How soon before the page hides a pause still counts as part of it, in ms. */
+const LEAVING = 300
 const noSubscription = () => () => {}
 const no = () => false
 
@@ -48,10 +50,15 @@ export type VideoPlayerProps = {
  *
  * With `autoplay` it is fetched when it first comes near the screen and stopped
  * while it is out of view, and it runs without controls. A click on it, or the
- * button that keyboard focus reveals, holds it still (WCAG 2.2.2). A clip that
- * is held, by the visitor, reduced motion or the browser, shows the controls,
- * so there is always a way to play it. They stay once the visitor has used
- * them, and what the visitor chooses is kept.
+ * button that keyboard focus reveals, holds it still (WCAG 2.2.2). What the
+ * visitor chooses is kept, and the controls stay once they have chosen.
+ *
+ * A pause that comes as the page is hidden is the browser's, and the clip
+ * resumes when the page is back. So is the first pause on a visible page while
+ * there are no controls, and the clip is started again at once. A second one is
+ * kept, because it may be the visitor using the browser's own menu. A clip that
+ * cannot run shows the controls, as one held by the visitor or by reduced
+ * motion does, so there is always a way to play it.
  */
 export function VideoPlayer({
   src,
@@ -73,12 +80,31 @@ export function VideoPlayer({
     setChoiceUnder(reduced)
     setChoice(null)
   }
-  // It would not start: data saver, low power, or a file that does not play.
+  // It will not run: data saver, low power, or a file that does not play.
   const [refused, setRefused] = useState(false)
   const wanted = choice ?? !reduced
   const running = autoplay && inView && wanted
   const held = !wanted || refused
   const controls = !autoplay || held || choice !== null
+  // The play event on its way is the component's, not the visitor's.
+  const starting = useRef(false)
+  // The one retry is spent. The clip or the page coming back into view renews it.
+  const retried = useRef(false)
+  // The last pause taken as the visitor's: when, by the event's clock, and the
+  // choice it replaced.
+  const lastPause = useRef<{ at: number; was: boolean | null }>({ at: -Infinity, was: null })
+
+  const start = useCallback(() => {
+    const element = video.current
+    if (!element?.paused || document.visibilityState === 'hidden') return
+    starting.current = true
+    element.play().catch((error: unknown) => {
+      // A pause that overtakes the start aborts it, which is not a refusal.
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      starting.current = false
+      setRefused(true)
+    })
+  }, [])
 
   useEffect(() => {
     const element = video.current
@@ -95,19 +121,40 @@ export function VideoPlayer({
       return observer
     }
     const observers = [watch((seen) => seen && setNear(true), '200px 0px'), watch(setInView)]
-    return () => observers.forEach((observer) => observer.disconnect())
+    // A browser may pause the clip just before it reports the page hidden.
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return
+      const { at, was } = lastPause.current
+      if (performance.now() - at < LEAVING) setChoice(was)
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      observers.forEach((observer) => observer.disconnect())
+      document.removeEventListener('visibilitychange', onHide)
+    }
   }, [autoplay])
 
   useEffect(() => {
     const element = video.current
     if (!element || !autoplay) return
-    // A pause that overtakes the start aborts it, which is not a refusal.
-    if (running) {
-      element.play().catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) setRefused(true)
-      })
-    } else element.pause()
-  }, [running, autoplay])
+    if (!running) {
+      element.pause()
+      return
+    }
+    const resume = () => {
+      retried.current = false
+      start()
+    }
+    resume()
+    document.addEventListener('visibilitychange', resume)
+    // A page restored from the back/forward cache.
+    window.addEventListener('pageshow', resume)
+    return () => {
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('pageshow', resume)
+    }
+    // A new file loads paused, without a pause event.
+  }, [running, autoplay, start, src])
 
   const player = (
     // eslint-disable-next-line jsx-a11y/media-has-caption -- the captions file is the editor's to add
@@ -124,7 +171,6 @@ export function VideoPlayer({
       poster={poster}
       // A cross-origin track loads only in CORS mode, which the video shares.
       crossOrigin={closedCaptions ? 'anonymous' : undefined}
-      // Play and pause that did not come from `running` are the visitor's.
       onClick={(event) => {
         if (controls) return
         // The controls this brings back would take the same click as "play".
@@ -132,12 +178,27 @@ export function VideoPlayer({
         setChoice(false)
       }}
       onPlay={(event) => {
+        const own = starting.current
+        starting.current = false
         setRefused(false)
-        if (autoplay && (!running || refused) && !event.currentTarget.paused) setChoice(true)
+        if (autoplay && !own && (!running || refused) && !event.currentTarget.paused)
+          setChoice(true)
       }}
       onPause={(event) => {
-        if (running && event.currentTarget.paused) setChoice(false)
+        const element = event.currentTarget
+        if (!running || !element.paused) return
+        // Its own window has a pause button, and outlives the page being hidden.
+        const floating = document.pictureInPictureElement === element
+        if (!floating && document.visibilityState === 'hidden') return
+        if (floating || choice || retried.current) {
+          if (!floating) lastPause.current = { at: event.timeStamp, was: choice }
+          setChoice(false)
+        } else {
+          retried.current = true
+          start()
+        }
       }}
+      onError={() => setRefused(true)}
       className={cn('rounded-card bg-ink aspect-video w-full', className)}
     >
       {closedCaptions ? (
