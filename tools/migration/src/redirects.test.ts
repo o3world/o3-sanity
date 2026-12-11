@@ -291,17 +291,18 @@ describe('the committed redirect table', () => {
      * not as a quiet re-tabulation.
      */
     it('moves exactly the URLs ADR 0017 said it would', () => {
-      // 273 live URLs sit under the old prefix; 23 of them redirect somewhere
-      // explicit — 20 to o3xo.ai, which shadows those posts, and 3 to the index
-      // because the article is no longer published. The other 250 take the
+      // 273 live URLs sit under the old prefix; 24 of them redirect somewhere
+      // explicit — 20 to o3xo.ai, which shadows those posts, 3 to the index
+      // because the article is no longer published, and 1 to /about because
+      // the post was retired. The other 249 take the
       // collection's 301 to their new address, which is the figure
       // docs/seo-parity.md reports and the whole cost of the rename.
       const underOldPrefix = live.filter((url) => !paths.has(url) && movedPath(url) !== null)
       expect(underOldPrefix.every((url) => url.startsWith('/perspectives'))).toBe(true)
 
       const alreadyRedirected = underOldPrefix.filter((url) => destinationBySource.has(url))
-      expect(alreadyRedirected).toHaveLength(23)
-      expect(underOldPrefix.length - alreadyRedirected.length).toBe(250)
+      expect(alreadyRedirected).toHaveLength(24)
+      expect(underOldPrefix.length - alreadyRedirected.length).toBe(249)
     })
 
     /**

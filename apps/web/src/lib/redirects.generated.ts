@@ -320,6 +320,11 @@ export const GENERATED_REDIRECTS: readonly GeneratedRedirect[] = [
     destination: '/solutions',
   },
   {
+    // Retired: a 2018 plan still drawing search traffic. /about says what O3 does now.
+    source: '/insights/our-plans-for-2018',
+    destination: '/about',
+  },
+  {
     // via /careers → /about#careers
     source: '/join-our-team',
     destination: '/about#careers',
@@ -1018,6 +1023,11 @@ export const GENERATED_REDIRECTS: readonly GeneratedRedirect[] = [
   {
     source: '/perspectives/o3xo-ai-consulting',
     destination: 'https://www.o3xo.ai/insights/o3xo-ai-consulting/',
+  },
+  {
+    // via /insights/our-plans-for-2018 → /about
+    source: '/perspectives/our-plans-for-2018',
+    destination: '/about',
   },
   {
     source: '/perspectives/project-management-protip-mnemonics',

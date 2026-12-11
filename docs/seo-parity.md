@@ -50,7 +50,8 @@ this table read `243 served at the same path, 29 redirected`: the collection
 lived at `/perspectives/*` on both sites, so all but the o3xo-shadowed posts
 resolved at their own address. Renaming the collection to `/insights/*` moved
 243 of them behind a 301. Seven posts o3xo.ai never published now take that
-same 301 instead of an off-site rule, so the test asserts 250.
+same 301 instead of an off-site rule. One more, the retired "Our plans for
+2018", redirects to `/about`, so the test asserts 249.
 
 That is a real cost, not a re-tabulation. A 301 preserves most but not all
 link equity, and 243 URLs have to be recrawled before the new address is the
