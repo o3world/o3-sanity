@@ -137,7 +137,14 @@ function viteFinal(cfg: InlineConfig, configDir: string): InlineConfig {
       config() {
         if (process.env.VITEST !== 'true') return
         return {
-          test: { alias: reactEntries },
+          test: {
+            alias: {
+              ...reactEntries,
+              // Directories, as the plugin declares them: the key also matches subpaths.
+              'next/dist/compiled/react': path.dirname(reactEntries.react),
+              'next/dist/compiled/react-dom': path.dirname(reactEntries['react-dom']),
+            },
+          },
           resolve: {
             alias: [{ find: /^next\/dist\/compiled\/react$/, replacement: reactEntries.react }],
           },
